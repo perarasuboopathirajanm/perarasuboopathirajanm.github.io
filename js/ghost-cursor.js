@@ -13,7 +13,7 @@
 
   var opts = {
     color: '#B19EEF',
-    brightness: 0.75,
+    brightness: 1.0,
     edgeIntensity: 0,
     trailLength: 20,
     inertia: 0.4,
@@ -33,13 +33,13 @@
   var renderer;
   try {
     renderer = new THREE.WebGLRenderer({
-      antialias: true, alpha: true, depth: false, stencil: false,
+      antialias: true, alpha: false, depth: false, stencil: false,
       powerPreference: 'default', premultipliedAlpha: false, preserveDrawingBuffer: false
     });
   } catch (e) { return; }
-  renderer.setClearColor(0x000000, 0);
+  renderer.setClearColor(0x000000, 1); // opaque black: invisible under mix-blend-mode:screen
   var cv = renderer.domElement;
-  cv.style.cssText = 'display:block;width:100%;height:100%;background:transparent;pointer-events:none';
+  cv.style.cssText = 'display:block;width:100%;height:100%;background:#000;pointer-events:none';
   host.appendChild(cv);
 
   var MAX = Math.max(1, Math.floor(opts.trailLength));
@@ -76,11 +76,11 @@
     '  float t=1.0-float(i)/float(MAX_TRAIL_LENGTH);t=t*t;',
     '  if(t>0.01){acc+=blob(uv,pm,t*0.8,iOpacity);}',
     ' }',
-    ' vec3 col=acc.rgb*iBrightness;',
+    ' vec3 col=1.0-exp(-acc.rgb*iBrightness*0.8);',
     ' vec2 uv01=gl_FragCoord.xy/iResolution.xy;',
     ' float ed=min(min(uv01.x,1.0-uv01.x),min(uv01.y,1.0-uv01.y));',
     ' float edgeMask=mix(1.0-clamp(iEdgeIntensity,0.0,1.0),1.0,clamp(ed*2.0,0.0,1.0));',
-    ' gl_FragColor=vec4(col,clamp(acc.a*iOpacity*edgeMask,0.0,1.0));',
+    ' gl_FragColor=vec4(col*iOpacity*edgeMask,1.0);',
     '}'
   ].join('\n');
 
@@ -103,7 +103,7 @@
       iEdgeIntensity: { value: opts.edgeIntensity }
     },
     vertexShader: vert, fragmentShader: frag,
-    transparent: true, depthTest: false, depthWrite: false
+    transparent: false, depthTest: false, depthWrite: false
   });
 
   var scene = new THREE.Scene();
@@ -129,8 +129,7 @@
     uniforms: { tDiffuse: { value: null } },
     vertexShader: passVert,
     fragmentShader: 'uniform sampler2D tDiffuse;varying vec2 vUv;' +
-      'void main(){vec4 c=texture2D(tDiffuse,vUv);float a=max(c.a,1e-5);' +
-      'gl_FragColor=vec4(clamp(c.rgb/a,0.0,1.0),c.a);}'
+      'void main(){gl_FragColor=vec4(clamp(texture2D(tDiffuse,vUv).rgb,0.0,1.0),1.0);}'
   }));
 
   function resize() {

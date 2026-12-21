@@ -110,6 +110,10 @@
   var camera = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
   scene.add(new THREE.Mesh(new THREE.PlaneGeometry(2, 2), material));
 
+  // Half-float buffers stop the faint bloom from banding into square blocks.
+  var ext = renderer.extensions;
+  THREE.__postType = (renderer.capabilities.isWebGL2 && (ext.has('EXT_color_buffer_float') || ext.has('EXT_color_buffer_half_float')))
+    ? THREE.HalfFloatType : THREE.UnsignedByteType;
   var composer = new THREE.EffectComposer(renderer);
   composer.addPass(new THREE.RenderPass(scene, camera));
   var bloom = new THREE.UnrealBloomPass(new THREE.Vector2(1, 1), opts.bloomStrength, opts.bloomRadius, opts.bloomThreshold);

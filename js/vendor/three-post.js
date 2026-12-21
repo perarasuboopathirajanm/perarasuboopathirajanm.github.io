@@ -132,7 +132,8 @@
 				const parameters = {
 					minFilter: THREE.LinearFilter,
 					magFilter: THREE.LinearFilter,
-					format: THREE.RGBAFormat
+					format: THREE.RGBAFormat,
+					type: THREE.__postType || THREE.UnsignedByteType // site patch
 				};
 				const size = renderer.getSize( new THREE.Vector2() );
 				this._pixelRatio = renderer.getPixelRatio();
@@ -570,7 +571,8 @@
 			const pars = {
 				minFilter: THREE.LinearFilter,
 				magFilter: THREE.LinearFilter,
-				format: THREE.RGBAFormat
+				format: THREE.RGBAFormat,
+				type: THREE.__postType || THREE.UnsignedByteType // site patch: allow half-float buffers
 			};
 			this.renderTargetsHorizontal = [];
 			this.renderTargetsVertical = [];

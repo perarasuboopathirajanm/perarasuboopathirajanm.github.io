@@ -121,12 +121,12 @@ addEventListener('scroll', scrollWorks, {passive:true});
 addEventListener('resize', () => { sizeWorks(); scrollWorks(); });
 sizeWorks(); scrollWorks();
 
-/* ---------------- cursor: dot with comet tail ---------------- */
+/* ---------------- cursor: dot with ghost-cursor ---------------- */
 const cur = document.getElementById('cursor');
 let mx = innerWidth/2, my = innerHeight/2, hoverLink = false;
 if (fine && !reduce){
   document.body.classList.add('cur');
-  const cg = cur.getContext('2d'); const trail = [];
+  const cg = cur.getContext('2d');
   const fit = () => { const d = Math.min(devicePixelRatio,2); cur.width = innerWidth*d; cur.height = innerHeight*d; cg.setTransform(d,0,0,d,0,0); };
   fit(); addEventListener('resize', fit);
   let movedOnce = false;
@@ -134,13 +134,7 @@ if (fine && !reduce){
   let px = mx, py = my, ring = 0;
   (function loop(){
     px += (mx-px)*.35; py += (my-py)*.35;
-    trail.unshift([px,py]); if (trail.length > 18) trail.pop();
-    cg.clearRect(0,0,innerWidth,innerHeight);
-    for (let i = trail.length-1; i > 0; i--){
-      const a = 1 - i/trail.length;
-      cg.strokeStyle = 'rgba(255,255,255,'+(a*.55)+')'; cg.lineWidth = 6*a; cg.lineCap = 'round';
-      cg.beginPath(); cg.moveTo(trail[i][0],trail[i][1]); cg.lineTo(trail[i-1][0],trail[i-1][1]); cg.stroke();
-    }
+    cg.clearRect(0,0,innerWidth,innerHeight); /* smoke trail now drawn by js/ghost-cursor.js */
     if (!movedOnce){ requestAnimationFrame(loop); return; }
     cg.shadowColor = 'rgba(255,255,255,.9)'; cg.shadowBlur = 12; cg.fillStyle = '#fff';
     cg.beginPath(); cg.arc(px,py,4,0,7); cg.fill(); cg.shadowBlur = 0;
